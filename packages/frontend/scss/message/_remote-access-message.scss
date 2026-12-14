@@ -82,22 +82,22 @@
     --ra-cmd-border: rgba(127, 102, 197, 0.35);
     --ra-cmd-border-hover: rgba(127, 102, 197, 0.6);
     --ra-cmd-shadow-hover: rgba(127, 102, 197, 0.15);
-    --ra-cmd-label: var(--colorPrimary, #6750a4);
+    --ra-cmd-label: var(--colorPrimary, #6a24fc);
     --ra-status-done: #15803d;
     --ra-status-pending: #64748b;
     --ra-spinner-border: rgba(103, 80, 164, 0.25);
-    --ra-spinner-top: var(--colorPrimary, #6750a4);
+    --ra-spinner-top: var(--colorPrimary, #6a24fc);
     --ra-card-bg: var(--bgPrimary, #ffffff);
     --ra-card-border: rgba(0, 0, 0, 0.1);
     --ra-card-border-hover: rgba(0, 0, 0, 0.18);
     --ra-card-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
     --ra-card-header-bg: rgba(0, 0, 0, 0.02);
     --ra-card-header-border: rgba(0, 0, 0, 0.07);
-    --ra-card-accent-purple: linear-gradient(180deg, #6750a4 0%, #7f66c5 100%);
-    --ra-card-accent-cyan: linear-gradient(180deg, #0284c7 0%, #6750a4 100%);
-    --ra-dot-purple: #6750a4;
+    --ra-card-accent-purple: linear-gradient(180deg, #6a24fc 0%, #4e0cdd 100%);
+    --ra-card-accent-cyan: linear-gradient(180deg, #0284c7 0%, #6a24fc 100%);
+    --ra-dot-purple: #6a24fc;
     --ra-dot-cyan: #0284c7;
-    --ra-header-cmd: var(--colorPrimary, #6750a4);
+    --ra-header-cmd: var(--colorPrimary, #6a24fc);
     --ra-header-subtitle: #64748b;
     --ra-node-badge-bg: var(--bgSecondary, #f1f5f9);
     --ra-node-badge-border: #cbd5e1;
@@ -111,19 +111,19 @@
     --ra-metrics-bg: rgba(0, 0, 0, 0.02);
     --ra-metrics-border: rgba(0, 0, 0, 0.06);
     --ra-metric-title: #64748b;
-    --ra-metric-purple: #6750a4;
+    --ra-metric-purple: #6a24fc;
     --ra-metric-cyan: #0284c7;
     --ra-metric-green: #15803d;
     --ra-progress-track: rgba(0, 0, 0, 0.08);
-    --ra-progress-purple: linear-gradient(90deg, #6750a4, #8b5cf6);
+    --ra-progress-purple: linear-gradient(90deg, #6a24fc, #8b5cf6);
     --ra-progress-cyan: linear-gradient(90deg, #0284c7, #38bdf8);
     --ra-progress-green: linear-gradient(90deg, #15803d, #22c55e);
     --ra-output-text: var(--textPrimary, #1e293b);
-    --ra-tok-cmd: #6750a4;
+    --ra-tok-cmd: #6a24fc;
     --ra-tok-num: #0f172a;
     --ra-tok-green: #15803d;
     --ra-tok-cyan: #0284c7;
-    --ra-tok-purple: #6750a4;
+    --ra-tok-purple: #6a24fc;
     --ra-tok-dim: #64748b;
     --ra-error-bg: rgba(239, 68, 68, 0.08);
     --ra-error-border: #dc2626;
@@ -133,7 +133,7 @@
     --ra-file-name: var(--textPrimary, #1e293b);
     --ra-file-btn-bg: #f8fafc;
     --ra-file-btn-border: #cbd5e1;
-    --ra-file-btn-text: var(--colorPrimary, #6750a4);
+    --ra-file-btn-text: var(--colorPrimary, #6a24fc);
     --ra-file-btn-bg-hover: #ede9fe;
     --ra-file-btn-text-hover: #581c87;
     --ra-bubble-out-bg: #f5f0ff;
@@ -632,7 +632,7 @@
 
   // Attachment button styling – matches normal incoming chat colours.
   .message-attachment-generic {
-    background-color: #7f66c5;
+    background-color: #4e0cdd;
     border-radius: 12px;
     cursor: pointer;
     margin: 8px 12px 12px;

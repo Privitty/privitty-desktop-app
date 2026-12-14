@@ -188,7 +188,7 @@ export default function FileAccessStatusDialog({
                 style={{
                   fontSize: '18px',
                   fontWeight: '400',
-                  backgroundColor: '#6750A4',
+                  backgroundColor: '#6A24FC',
                   color: '#fff',
                   padding: '14px 22px',
                   borderRadius: '12px',

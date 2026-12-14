@@ -95,7 +95,7 @@ function getPrivittyFileColors(
         return null // Keep default white with black text
     }
   } else {
-    // For incoming messages, default is purple (#7F66C5) with white text
+    // For incoming messages, default is purple (#4e0cdd) with white text
     switch (status) {
       case 'none':
       case 'not_found':
