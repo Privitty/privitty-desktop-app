@@ -1,0 +1,31 @@
+# Allowlisted paths are test fixtures, mail samples, or public client keys.
+# Review by 2027-03-27.
+
+title = "privitty-desktop-app"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Upstream or local test fixture, not a live secret. Review by 2027-03-27."
+paths = ['''\.github/workflows/build\-preview\.yml''']
+
+[[allowlists]]
+description = "Upstream or local test fixture, not a live secret. Review by 2027-03-27."
+paths = ['''\.github/workflows/e2e\.yml''']
+
+[[allowlists]]
+description = "Lockfile hashes that match the generic API-key rule. Review by 2027-03-27."
+paths = ['''Cargo\.lock''']
+
+[[allowlists]]
+description = "Upstream or local test fixture, not a live secret. Review by 2027-03-27."
+paths = ['''src/renderer/components/Map\.js''']
+
+[[allowlists]]
+description = "Upstream or local test fixture, not a live secret. Review by 2027-03-27."
+paths = ['''src/renderer/components/helpers/MapLayerFactory\.js''']
+
+[[allowlists]]
+description = "Upstream or local test fixture, not a live secret. Review by 2027-03-27."
+paths = ['''src/renderer/components/map/MapLayerFactory\.js''']

@@ -39,22 +39,28 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: read
+
 jobs:
   build-and-sign-mac:
     name: macOS – signed universal DMG
-    runs-on: macos-latest
+    runs-on: macos-15
+    timeout-minutes: 60
 
     steps:
       # ── 1. Checkout ─────────────────────────────────────────────────────────
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       # ── 2. Toolchain ─────────────────────────────────────────────────────────
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
-          cache: 'pnpm'
+          package-manager-cache: false
 
       # ── 3. Import signing certificate into a temporary keychain ──────────────
       #
@@ -89,7 +95,7 @@ jobs:
           echo "Decoded certificate size: ${CERT_BYTES} bytes"
           if [ "$CERT_BYTES" -lt 1000 ]; then
             echo "ERROR: Decoded .p12 is too small — CSC_LINK is likely invalid or truncated."
-            echo "Re-encode with: base64 -i YourCert.p12 | tr -d '\\n' | pbcopy"
+            printf '%s\n' "Re-encode with: base64 -i YourCert.p12 | tr -d '\\n' | pbcopy"
             exit 1
           fi
 
@@ -105,7 +111,7 @@ jobs:
             echo "  2. Expand 'Developer ID Application: Alanring Technologies...'"
             echo "  3. Select BOTH the certificate AND its private key (child item)"
             echo "  4. File → Export Items… → Personal Information Exchange (.p12)"
-            echo "  5. base64 -i exported.p12 | tr -d '\\n' | pbcopy"
+            printf '%s\n' "  5. base64 -i exported.p12 | tr -d '\\n' | pbcopy"
             exit 1
           fi
 
@@ -124,8 +130,15 @@ jobs:
             -S apple-tool:,apple:,codesign: \
             -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
 
-          security list-keychains -d user -s "$KEYCHAIN_PATH" \
-            $(security list-keychains -d user | tr -d '"')
+          existing_keychains=()
+          while IFS= read -r kc; do
+            kc=${kc#\"}
+            kc=${kc%\"}
+            kc="${kc#"${kc%%[![:space:]]*}"}"
+            kc="${kc%"${kc##*[![:space:]]}"}"
+            [ -n "$kc" ] && existing_keychains+=("$kc")
+          done < <(security list-keychains -d user)
+          security list-keychains -d user -s "$KEYCHAIN_PATH" "${existing_keychains[@]}"
 
           echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
 
@@ -159,11 +172,18 @@ jobs:
       - name: Override version
         if: ${{ github.event.inputs.version != '' }}
         working-directory: packages/target-electron
+        env:
+          VERSION: ${{ github.event.inputs.version }}
         run: |
           node -e "
             const fs = require('fs');
+            const v = process.env.VERSION;
+            if (!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(v)) {
+              console.error('version must be N.N.N');
+              process.exit(1);
+            }
             const p = JSON.parse(fs.readFileSync('package.json','utf8'));
-            p.version = '${{ github.event.inputs.version }}';
+            p.version = v;
             fs.writeFileSync('package.json', JSON.stringify(p, null, 2));
           "
 
@@ -246,11 +266,11 @@ jobs:
       - name: Verify code signature
         working-directory: packages/target-electron
         run: |
-          DMG=$(ls dist/*.dmg | head -1)
+          DMG=$(find dist -maxdepth 1 -name '*.dmg' | head -1)
           echo "Verifying: $DMG"
           # Mount and check the .app inside
           hdiutil attach "$DMG" -mountpoint /tmp/privitty-verify -nobrowse -quiet
-          APP=$(ls /tmp/privitty-verify/*.app | head -1)
+          APP=$(find /tmp/privitty-verify -maxdepth 1 -name '*.app' | head -1)
           codesign --verify --deep --strict --verbose=2 "$APP"
           spctl --assess --type exec --verbose "$APP"
           echo "✓ Signature and Gatekeeper assessment passed"
@@ -258,7 +278,7 @@ jobs:
 
       # ── 14. Upload signed DMG artifact ────────────────────────────────────────
       - name: Upload signed DMG
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: privitty-macos-signed
           path: packages/target-electron/dist/*.dmg
@@ -267,7 +287,7 @@ jobs:
       # ── 15. Attach DMG to GitHub Release (when triggered by a version tag) ────
       - name: Upload to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           files: packages/target-electron/dist/*.dmg
           fail_on_unmatched_files: false
