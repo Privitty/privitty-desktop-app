@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "name": "@deltachat-desktop/target-electron",
-  "version": "1.9.0",
+  "version": "2.0.1",
   "description": "Desktop Application for delta.chat",
   "repository": {
     "type": "git",
@@ -45,6 +45,8 @@
     "clean": "node ./bin/clean.js",
     "migration-pretest": "esbuild --bundle --sourcemap --platform=node migration-tests/*.ts --outdir=migration-tests/compiled --external:mocha --external:chai --external:fflate --external:isomorphic-ws --external:@privitty/jsonrpc-client --external:@privitty/stdio-rpc-server --format=esm",
     "migration-test": "pnpm migration-pretest && NODE_OPTIONS=--enable-source-maps mocha 'migration-tests/compiled/*.js'",
+    "pretest": "esbuild src/watchtower-key.ts tests/watchtower-key.test.ts --outdir=ts-compiled-for-tests --sourcemap --format=esm --platform=node",
+    "test": "NODE_OPTIONS=--enable-source-maps mocha 'ts-compiled-for-tests/**/*.test.js'",
     "pack:generate_config": "node ./build/gen-electron-builder-config.js && prettier --write ./electron-builder.json5 --log-level silent",
     "pack:patch-node-modules": "node ../../bin/writeFlatDependencies.js packages/target-electron node_modules",
     "pack": "pnpm pack:generate_config && pnpm run pack:patch-node-modules && pnpm pack:all && pnpm -w run reset:node_modules",

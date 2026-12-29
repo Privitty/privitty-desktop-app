@@ -160,36 +160,16 @@ class ElectronRuntime implements Runtime {
     return () => ipcBackend.removeListener('privittyServerReady', handler)
   }
 
-  onPrivittyLicenseStatus(
-    callback: (accountId: number, statusCode: number) => void
-  ): () => void {
-    const handler = (
-      _ev: any,
-      data?: { accountId: number; statusCode: number }
-    ) => {
-      try {
-        callback(data?.accountId ?? 0, data?.statusCode ?? -1)
-      } catch (err) {
-        /* ignore-console-log */
-        console.error('[onPrivittyLicenseStatus] callback failed', err)
-      }
-    }
-    ipcBackend.on('privittyLicenseStatus', handler)
-    return () => ipcBackend.removeListener('privittyLicenseStatus', handler)
+  getWatchtowerWrappingKey(): Promise<string> {
+    return ipcBackend.invoke('watchtower-wrapping-key')
   }
 
-  hasLicenseFile(): Promise<boolean> {
-    return ipcBackend.invoke('privitty-has-license-file')
+  getExistingWatchtowerWrappingKey(): Promise<string | null> {
+    return ipcBackend.invoke('watchtower-wrapping-key-existing')
   }
 
-  importLicenseFromUrl(
-    url: string
-  ): Promise<{ customerName: string; licensePath: string }> {
-    return ipcBackend.invoke('privitty-import-license-url', url)
-  }
-
-  importLicenseFromFile(filePath: string): Promise<{ licensePath: string }> {
-    return ipcBackend.invoke('privitty-import-license-file', filePath)
+  replaceWatchtowerWrappingKey(): Promise<string> {
+    return ipcBackend.invoke('watchtower-wrapping-key-replace')
   }
 
   onDrop: DropListener | null = null

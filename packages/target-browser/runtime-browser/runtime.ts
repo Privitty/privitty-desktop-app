@@ -122,28 +122,25 @@ class BrowserRuntime implements Runtime {
     return () => {}
   }
 
-  onPrivittyLicenseStatus(
-    _callback: (accountId: number, statusCode: number) => void
-  ): () => void {
-    return () => {}
+  getWatchtowerWrappingKey(): Promise<string> {
+    const existing = localStorage.getItem('watchtower-wrapping')
+    if (existing) return Promise.resolve(existing)
+    const bytes = new Uint8Array(32)
+    crypto.getRandomValues(bytes)
+    const key = btoa(String.fromCharCode(...bytes))
+    localStorage.setItem('watchtower-wrapping', key)
+    return Promise.resolve(key)
   }
 
-  hasLicenseFile(): Promise<boolean> {
-    return Promise.resolve(true)
+  getExistingWatchtowerWrappingKey(): Promise<string | null> {
+    return Promise.resolve(localStorage.getItem('watchtower-wrapping'))
   }
 
-  importLicenseFromUrl(
-    _url: string
-  ): Promise<{ customerName: string; licensePath: string }> {
-    return Promise.reject(
-      new Error('License import not supported in browser runtime')
-    )
-  }
-
-  importLicenseFromFile(_filePath: string): Promise<{ licensePath: string }> {
-    return Promise.reject(
-      new Error('License file import not supported in browser runtime')
-    )
+  replaceWatchtowerWrappingKey(): Promise<string> {
+    const existing = localStorage.getItem('watchtower-wrapping')
+    if (existing) localStorage.setItem('watchtower-wrapping-old', existing)
+    localStorage.removeItem('watchtower-wrapping')
+    return this.getWatchtowerWrappingKey()
   }
 
   checkFileExists(_filePath: string): Promise<boolean> {

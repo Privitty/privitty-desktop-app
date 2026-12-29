@@ -510,7 +510,7 @@ export default function RemoteAccessMessage({
               <span>⚠️</span>
               <span>
                 {cmdResponse?.status === 'unauthorized'
-                  ? 'Device commands not enabled'
+                  ? (cmdResponse?.message ?? 'Device commands not enabled')
                   : cmdResponse?.status === 'obsolete'
                     ? 'Command no longer available — capabilities updated'
                     : (cmdResponse?.message ?? 'Command execution failed')}

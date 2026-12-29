@@ -2,5 +2,6 @@ html-dist
 bundle_out
 themes
 migration-tests/compiled
+ts-compiled-for-tests
 
 electron-builder.json5

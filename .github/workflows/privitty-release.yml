@@ -21,20 +21,26 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: read
+
 jobs:
   # ── macOS: universal DMG (unsigned) ──────────────────────────────────────
   build-mac:
     name: macOS – universal DMG (unsigned)
-    runs-on: macos-latest
+    runs-on: macos-15
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
-          cache: 'pnpm'
+          package-manager-cache: false
 
       # Install ALL optional packages for both arm64 and x64 so lipo can
       # combine them into a universal fat binary.  The root package.json already
@@ -46,11 +52,18 @@ jobs:
       - name: Override version
         if: ${{ github.event.inputs.version != '' }}
         working-directory: packages/target-electron
+        env:
+          VERSION: ${{ github.event.inputs.version }}
         run: |
           node -e "
             const fs = require('fs');
+            const v = process.env.VERSION;
+            if (!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(v)) {
+              console.error('version must be N.N.N');
+              process.exit(1);
+            }
             const p = JSON.parse(fs.readFileSync('package.json','utf8'));
-            p.version = '${{ github.event.inputs.version }}';
+            p.version = v;
             fs.writeFileSync('package.json', JSON.stringify(p, null, 2));
           "
 
@@ -123,7 +136,7 @@ jobs:
             --publish never
 
       - name: Upload macOS DMG
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: privitty-macos-unsigned
           path: packages/target-electron/dist/*.dmg
@@ -132,30 +145,25 @@ jobs:
   # ── Windows: NSIS installer + portable, x64 (unsigned) ───────────────────
   build-windows:
     name: Windows – installer + portable, x64 (unsigned)
-    runs-on: windows-latest
+    runs-on: windows-2022
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
-          cache: 'pnpm'
+          package-manager-cache: false
 
       # Use system NSIS so electron-builder does not download nsis-*.7z from
       # GitHub (that CDN occasionally returns 500 in CI).
       - name: Install NSIS
         shell: pwsh
         run: choco install nsis -y --no-progress
-
-      - name: Cache electron-builder tools
-        uses: actions/cache@v4
-        with:
-          path: ~\AppData\Local\electron-builder\Cache
-          key: electron-builder-cache-win-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            electron-builder-cache-win-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -164,11 +172,18 @@ jobs:
         if: ${{ github.event.inputs.version != '' }}
         working-directory: packages/target-electron
         shell: bash
+        env:
+          VERSION: ${{ github.event.inputs.version }}
         run: |
           node -e "
             const fs = require('fs');
+            const v = process.env.VERSION;
+            if (!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(v)) {
+              console.error('version must be N.N.N');
+              process.exit(1);
+            }
             const p = JSON.parse(fs.readFileSync('package.json','utf8'));
-            p.version = '${{ github.event.inputs.version }}';
+            p.version = v;
             fs.writeFileSync('package.json', JSON.stringify(p, null, 2));
           "
 
@@ -214,7 +229,7 @@ jobs:
           exit 1
 
       - name: Upload Windows artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: privitty-windows-unsigned
           path: packages/target-electron/dist/*.exe
@@ -223,16 +238,19 @@ jobs:
   # ── Linux: AppImage + deb, x64 (no signing required) ────────────────────
   build-linux:
     name: Linux – AppImage + deb, x64
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '20'
-          cache: 'pnpm'
+          package-manager-cache: false
 
       - name: Install system dependencies
         run: |
@@ -245,11 +263,18 @@ jobs:
       - name: Override version
         if: ${{ github.event.inputs.version != '' }}
         working-directory: packages/target-electron
+        env:
+          VERSION: ${{ github.event.inputs.version }}
         run: |
           node -e "
             const fs = require('fs');
+            const v = process.env.VERSION;
+            if (!/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(v)) {
+              console.error('version must be N.N.N');
+              process.exit(1);
+            }
             const p = JSON.parse(fs.readFileSync('package.json','utf8'));
-            p.version = '${{ github.event.inputs.version }}';
+            p.version = v;
             fs.writeFileSync('package.json', JSON.stringify(p, null, 2));
           "
 
@@ -280,17 +305,17 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           if [ -d "dist/linux-unpacked" ]; then
-            TARBALL="dist/PrivittyChat-${VERSION}-linux-unpacked.tar.gz"
+            TARBALL="dist/privittychat-desktop-${VERSION}-linux-unpacked.tar.gz"
             tar -czf "$TARBALL" -C dist linux-unpacked
             echo "Created $TARBALL for Flathub manifest"
           fi
 
       - name: Upload Linux artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: privitty-linux
           path: |
             packages/target-electron/dist/*.AppImage
             packages/target-electron/dist/*.deb
-            packages/target-electron/dist/PrivittyChat-*-linux*-unpacked.tar.gz
+            packages/target-electron/dist/privittychat-desktop-*-linux*-unpacked.tar.gz
           retention-days: 45

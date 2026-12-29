@@ -64,35 +64,12 @@ export interface Runtime {
    * Returns a cleanup/unsubscribe function (suitable for useEffect returns).
    */
   onPrivittyServerReady(callback: () => void): () => void
-  /**
-   * Subscribe to license status events emitted by the backend after each
-   * `privittyLicenseInit` call. The `statusCode` maps to the
-   * `PRIVITTY_STATUS_*` constants defined in `privittyLicense.ts`.
-   * Returns a cleanup/unsubscribe function (suitable for useEffect returns).
-   */
-  onPrivittyLicenseStatus(
-    callback: (accountId: number, statusCode: number) => void
-  ): () => void
-  /**
-   * Returns true if `<configPath>/license/privitty.lic` exists on disk.
-   * Used by WelcomeScreen to decide whether to show ImportLicenseScreen.
-   */
-  hasLicenseFile(): Promise<boolean>
-  /**
-   * Download the Privitty license JWT from the delivery URL, persist it to
-   * <configPath>/license/privitty.lic, and return the customer name.
-   *
-   * URL format: `https://plm.privittytech.com/v1/license/{token}`
-   * Throws if the URL is invalid, the server errors, or the JWT is absent.
-   */
-  importLicenseFromUrl(
-    url: string
-  ): Promise<{ customerName: string; licensePath: string }>
-  /**
-   * Copy a local `.lic` / JWT file to <configPath>/license/privitty.lic.
-   * Use as a fallback when the delivery server is unreachable.
-   */
-  importLicenseFromFile(filePath: string): Promise<{ licensePath: string }>
+  /** 32-byte wrapping key, base64. Electron reads it from the OS keychain. Creates one if none exists. */
+  getWatchtowerWrappingKey(): Promise<string>
+  /** The stored wrapping key, or null when none exists. Never creates one. */
+  getExistingWatchtowerWrappingKey(): Promise<string | null>
+  /** Keep the old wrapping key and store a new one. Call only after the user confirms. */
+  replaceWatchtowerWrappingKey(): Promise<string>
   checkFileExists(filePath: string): Promise<boolean>
   /**
    * Read a local file into memory as raw bytes.

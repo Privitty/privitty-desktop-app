@@ -1,0 +1,80 @@
+name: security
+
+on:
+  push:
+    branches: [main, indus]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install actionlint
+        run: sh scripts/install-ci-tool.sh actionlint
+      - name: actionlint
+        run: actionlint
+
+  zizmor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install zizmor
+        run: sh scripts/install-ci-tool.sh zizmor
+      - name: zizmor
+        run: zizmor --offline --min-severity high .github/workflows
+
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: sh scripts/install-ci-tool.sh gitleaks
+      - name: gitleaks
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            gitleaks detect --source . --redact --no-banner
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            gitleaks detect --source . --redact --no-banner --log-opts="${PR_BASE}..HEAD"
+          elif [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            gitleaks detect --source . --redact --no-banner
+          else
+            gitleaks detect --source . --redact --no-banner --log-opts="${BEFORE}..HEAD"
+          fi
+
+  gate:
+    name: gate
+    if: always()
+    needs: [actionlint, zizmor, gitleaks]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: require every job to pass or skip
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: echo "$NEEDS" | jq -e 'to_entries | all(.value.result == "success" or .value.result == "skipped")'

@@ -113,7 +113,7 @@ function CmdResponseBubble({ payload }: { payload: CmdResponsePayload }) {
         {status !== 'ok' && (
           <span className='device-cmd-response__error'>
             {status === 'unauthorized'
-              ? 'Device commands not enabled'
+              ? (payload.message ?? 'Device commands not enabled')
               : status === 'obsolete'
                 ? 'Command no longer available — capabilities updated'
                 : (payload.message ?? 'Command failed')}
